@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doce Polo · Sorveteria</title>
+<meta name="description" content="Monte o seu sorvete em 3D: sabores, caldas e coberturas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box; color-scheme: light;
+    --bg: #fff7ee; --surface: #ffffff; --surface-2: #ffece0; --ink: #3a2230; --muted: #7c6272; --line: #f1ddd0;
+    --brand: #e0457b; --brand-ink: #ffffff; --brand-soft: #ffe0ea; --mint: #38b79a; --sun: #ffb52e;
+    --shadow: 0 12px 34px rgba(120, 50, 70, .13);
+    --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark; --bg: #1d1218; --surface: #2a1b23; --surface-2: #33212b; --ink: #fbeee6; --muted: #c4a8b4; --line: #43303b;
+      --brand: #ff6b9d; --brand-ink: #2b0f1b; --brand-soft: #4a2433; --mint: #5ed9bd; --sun: #ffc65a; --shadow: 0 12px 34px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark; --bg: #1d1218; --surface: #2a1b23; --surface-2: #33212b; --ink: #fbeee6; --muted: #c4a8b4; --line: #43303b;
+    --brand: #ff6b9d; --brand-ink: #2b0f1b; --brand-soft: #4a2433; --mint: #5ed9bd; --sun: #ffc65a; --shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background .6s ease; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; font-weight: 600; }
+  p { margin: 0; } a { color: inherit; } button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { width: min(1120px, 100% - 36px); margin-inline: auto; }
+  .eyebrow { font: 600 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brand); }
+
+  header.topo { position: sticky; top: 0; z-index: 60; backdrop-filter: blur(12px); background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--line); }
+  .topo .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+  .logo { font-family: var(--display); font-weight: 700; font-size: 24px; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .logo svg { width: 28px; height: 28px; }
+  .topo nav { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
+  .topo nav a.link { text-decoration: none; color: var(--muted); } .topo nav a.link:hover { color: var(--ink); }
+  @media (max-width: 760px) { .topo nav a.link { display: none; } }
+  .btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .15s ease, box-shadow .2s ease, background .2s; }
+  .btn.primario { background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 35%, transparent); }
+  .btn.primario:hover:not(:disabled) { transform: translateY(-2px) rotate(-1deg); }
+  .btn.suave { background: var(--surface); border: 1.5px solid var(--line); } .btn.suave:hover { border-color: var(--brand); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  :is(.btn, .chip, .opt, .flv, .combo, input):focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+  /* herói */
+  .heroi { position: relative; overflow: hidden; padding: 56px 0 36px; }
+  .heroi::before, .heroi::after { content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .6; z-index: 0; }
+  .heroi::before { width: 480px; height: 480px; right: -140px; top: -120px; background: var(--brand-soft); }
+  .heroi::after { width: 360px; height: 360px; left: -120px; bottom: -140px; background: color-mix(in srgb, var(--mint) 30%, transparent); }
+  .heroi .wrap { position: relative; z-index: 1; display: grid; gap: 18px; align-items: center; }
+  .hero-texto { display: grid; gap: 20px; justify-items: center; text-align: center; }
+  .heroi h1 { font-size: clamp(42px, 7.5vw, 78px); }
+  .heroi h1 em { font-style: normal; color: var(--brand); display: inline-block; transform: rotate(-3deg); }
+  .heroi p.sub { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 520px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .stage { position: relative; height: 430px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .stage:active { cursor: grabbing; }
+  .stage .dica { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+  @media (min-width: 900px) {
+    .heroi .wrap { grid-template-columns: 1.05fr .95fr; } .hero-texto { justify-items: start; text-align: left; } .acoes { justify-content: flex-start; }
+    .stage { height: 560px; }
+  }
+  .fita { overflow: hidden; border-block: 1px solid var(--line); background: var(--surface); padding: 12px 0; margin-top: 8px; }
+  .fita div { display: flex; gap: 34px; width: max-content; animation: corre 38s linear infinite; font-family: var(--display); font-size: 20px; }
+  .fita span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .fita i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; box-shadow: inset -2px -2px 0 rgba(0,0,0,.12); }
+  @keyframes corre { to { transform: translateX(-50%); } }
+
+  section.bloco { padding: 70px 0; }
+  .titulo { display: grid; gap: 8px; margin-bottom: 28px; } .titulo h2 { font-size: clamp(30px, 5vw, 46px); } .titulo p { color: var(--muted); max-width: 640px; }
+
+  /* montador */
+  .montar { display: grid; gap: 22px; align-items: start; }
+  @media (min-width: 960px) { .montar { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); } .montar .palco { position: sticky; top: 84px; } }
+  .palco { background: linear-gradient(160deg, var(--surface), var(--surface-2)); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: 14px; display: grid; gap: 10px; }
+  .palco .stage { height: 480px; }
+  @media (max-width: 959px) { .palco .stage { height: 420px; } }
+  .calor { display: grid; gap: 6px; padding: 8px 12px 4px; }
+  .calor label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+  .calor label output { color: var(--brand); }
+  input[type=range] { width: 100%; accent-color: var(--brand); }
+  .calor small { color: var(--muted); min-height: 20px; }
+  .linha-btn { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 12px 8px; }
+  .painel { display: grid; gap: 22px; }
+  .bloco-op { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: grid; gap: 12px; }
+  .bloco-op h3 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .bloco-op h3 b { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); font: 600 14px var(--sans); display: grid; place-items: center; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 9px 15px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; transition: all .15s ease; }
+  .opt:hover { border-color: var(--brand); transform: translateY(-1px); }
+  .opt[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .opt i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; box-shadow: inset -2px -2px 0 rgba(0,0,0,.14), 0 0 0 1.5px rgba(0,0,0,.08); flex: 0 0 auto; }
+  .bolas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bola { border: 2px dashed var(--line); border-radius: 16px; background: var(--bg); padding: 10px 6px; display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 600; transition: all .15s ease; min-height: 92px; }
+  .bola i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -5px -5px 0 rgba(0,0,0,.13), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .bola small { color: var(--muted); font-weight: 500; text-align: center; line-height: 1.2; }
+  .bola[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); }
+  .bola[disabled] { opacity: .35; cursor: not-allowed; }
+  .qtd { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .sabores-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sabores-chips .opt { justify-content: flex-start; border-radius: 14px; }
+
+  .resumo { background: var(--ink); color: var(--bg); border-radius: 22px; padding: 22px; display: grid; gap: 12px; }
+  .resumo ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+  .resumo li { display: flex; justify-content: space-between; gap: 10px; } .resumo li span:last-child { font-weight: 600; white-space: nowrap; }
+  .resumo .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed color-mix(in srgb, var(--bg) 35%, transparent); padding-top: 10px; }
+  .resumo .total strong { font: 600 34px var(--display); color: var(--sun); }
+  .resumo input { font: inherit; padding: 12px 14px; border-radius: 12px; border: 0; background: color-mix(in srgb, var(--bg) 14%, transparent); color: var(--bg); }
+  .resumo input::placeholder { color: color-mix(in srgb, var(--bg) 60%, transparent); }
+  .resumo .falta { font-size: 13px; text-align: center; min-height: 18px; opacity: .8; }
+
+  /* sabores */
+  .flavors { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; perspective: 900px; }
+  .flv { text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 26px 18px 20px; display: grid; gap: 8px; justify-items: center; transition: transform .18s ease-out, box-shadow .2s; transform-style: preserve-3d; will-change: transform; }
+  .flv:hover { box-shadow: var(--shadow); }
+  .esfera { width: 112px; height: 112px; border-radius: 50%; transform: translateZ(40px); position: relative;
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.75) 0 9%, rgba(255,255,255,0) 28%), radial-gradient(circle at 50% 50%, var(--c1) 0 55%, var(--c2) 100%);
+    box-shadow: inset -12px -14px 22px rgba(0,0,0,.18), 0 18px 20px -8px rgba(0,0,0,.28); }
+  .esfera::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--pt, none); opacity: .85; mix-blend-mode: multiply; }
+  .flv h3 { font-size: 20px; transform: translateZ(22px); } .flv p { color: var(--muted); font-size: 13px; transform: translateZ(14px); min-height: 40px; }
+  .flv .tag { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mint); font-weight: 700; transform: translateZ(14px); }
+  .flv .btn { transform: translateZ(26px); padding: 9px 16px; font-size: 14px; }
+
+  /* combinações */
+  .combos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .combo { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 24px; padding: 20px; display: grid; gap: 10px; transition: transform .18s ease, box-shadow .2s, border-color .2s; }
+  .combo:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--brand); }
+  .mini { height: 120px; display: grid; justify-items: center; align-content: end; position: relative; }
+  .mini .b { width: 46px; height: 46px; border-radius: 50%; margin-bottom: -16px; position: relative; box-shadow: inset -7px -7px 0 rgba(0,0,0,.13), inset 5px 5px 0 rgba(255,255,255,.3); transition: transform .3s ease; }
+  .combo:hover .mini .b { transform: translateY(-4px); }
+  .mini .cone { width: 0; height: 0; border-left: 28px solid transparent; border-right: 28px solid transparent; border-top: 62px solid #d9a55a; margin-top: 0; filter: drop-shadow(0 4px 3px rgba(0,0,0,.15)); }
+  .mini .copo { width: 62px; height: 46px; background: linear-gradient(90deg, #fff 0 20%, #e0457b 20% 40%, #fff 40% 60%, #e0457b 60% 80%, #fff 80%); clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%); margin-top: 0; }
+  .combo h3 { font-size: 21px; } .combo p { color: var(--muted); font-size: 14px; } .combo .preco { font: 600 18px var(--display); color: var(--brand); }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 60px; color: var(--muted); font-size: 13px; text-align: center; display: grid; gap: 10px; }
+  .demo { background: var(--brand-soft); color: var(--ink); border-radius: 12px; padding: 10px 14px; max-width: 660px; margin: 0 auto; }
+
+  #sorvete3d, #confete { position: fixed; left: 0; top: 0; z-index: 40; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+  #sorvete3d.dock { pointer-events: auto; cursor: pointer; }
+  .sem3d { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 20px; color: var(--muted); }
+
+  dialog { border: 0; border-radius: 24px; padding: 26px; width: min(520px, 100% - 32px); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  dialog::backdrop { background: rgba(20, 8, 14, .6); backdrop-filter: blur(3px); }
+  dialog h3 { font-size: 26px; margin-bottom: 8px; } dialog pre { white-space: pre-wrap; background: var(--surface-2); border-radius: 12px; padding: 14px; font: 14px/1.5 var(--sans); margin: 12px 0; max-height: 40vh; overflow: auto; }
+  dialog .acoes { justify-content: flex-end; }
+  .rev { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; } .rev.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } .rev { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Doce Polo, início">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 15 16 30 23 15z" fill="#e3a752"/><circle cx="16" cy="11" r="8" fill="#e0457b"/><circle cx="13" cy="8.5" r="2.2" fill="#fff" opacity=".6"/></svg>
+      Doce Polo
+    </a>
+    <nav>
+      <a class="link" href="#montar">Monte o seu</a><a class="link" href="#sabores">Sabores</a><a class="link" href="#combos">Combinações</a>
+      <a class="btn primario" href="#montar">Montar sorvete</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="heroi">
+    <div class="wrap">
+      <div class="hero-texto">
+        <span class="eyebrow">Sorveteria artesanal</span>
+        <h1>Seu sorvete, do <em>seu jeito</em>.</h1>
+        <p class="sub">Escolha os sabores, a calda e as coberturas e veja tudo ganhar forma em 3D. Gire, sacuda, esquente… e peça pelo WhatsApp.</p>
+        <div class="acoes"><a class="btn primario" href="#montar">Montar o meu</a><a class="btn suave" href="#combos">Ver combinações</a></div>
+      </div>
+      <div class="stage" id="stageHero"><span class="dica">Arraste para girar · toque para sacudir</span></div>
+    </div>
+  </section>
+  <div class="fita" aria-hidden="true"><div id="fita"></div></div>
+
+  <section class="bloco" id="montar">
+    <div class="wrap">
+      <div class="titulo rev"><span class="eyebrow">Monte o seu</span><h2>Crie um sorvete único</h2><p>Cada escolha aparece na hora no sorvete 3D. Experimente subir o calor e ver ele derreter.</p></div>
+      <div class="montar">
+        <div class="palco rev">
+          <div class="stage" id="stageB"><span class="dica">Arraste para girar</span></div>
+          <div class="calor">
+            <label for="temp"><span>Calor lá fora</span><output id="tempOut">24 °C</output></label>
+            <input type="range" id="temp" min="20" max="40" value="24">
+            <small id="tempMsg"></small>
+          </div>
+          <div class="linha-btn">
+            <button class="btn suave" id="btnSacudir" type="button">Sacudir</button>
+            <button class="btn suave" id="btnSorte" type="button">Surpreenda-me</button>
+          </div>
+        </div>
+
+        <div class="painel">
+          <div class="bloco-op rev"><h3><b>1</b> Recipiente</h3><div class="opts" id="opCont"></div></div>
+          <div class="bloco-op rev">
+            <h3><b>2</b> Bolas e sabores</h3>
+            <div class="qtd"><span>Quantas bolas?</span><div class="opts" id="opQtd"></div></div>
+            <div class="bolas" id="bolas"></div>
+            <p style="font-size:13px;color:var(--muted)" id="dicaBola"></p>
+            <div class="sabores-chips" id="chipsSabor"></div>
+          </div>
+          <div class="bloco-op rev"><h3><b>3</b> Calda</h3><div class="opts" id="opCalda"></div></div>
+          <div class="bloco-op rev"><h3><b>4</b> Coberturas</h3><div class="opts" id="opTop"></div></div>
+          <div class="resumo rev" aria-live="polite">
+            <h3 style="font-size:24px">Seu pedido</h3>
+            <ul id="resumoLista"></ul>
+            <div class="total"><span>Total</span><strong id="total">R$ 0</strong></div>
+            <input id="nome" type="text" autocomplete="given-name" placeholder="Seu nome">
+            <button class="btn primario" id="enviar" type="button">Pedir pelo WhatsApp</button>
+            <p class="falta" id="falta"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" id="sabores" style="background:var(--surface-2)">
+    <div class="wrap">
+      <div class="titulo rev"><span class="eyebrow">Sabores</span><h2>Do clássico ao ousado</h2><p>Passe o mouse (ou o dedo) sobre os cartões. Toque em “Quero esse” para colocar o sabor na bola selecionada.</p></div>
+      <div class="flavors" id="flavors"></div>
+    </div>
+  </section>
+
+  <section class="bloco" id="combos">
+    <div class="wrap">
+      <div class="titulo rev"><span class="eyebrow">Combinações da casa</span><h2>Sem ideia? A gente ajuda.</h2><p>Escolha uma receita pronta: ela aparece no sorvete 3D e você ainda pode mexer em tudo.</p></div>
+      <div class="combos" id="combosLista"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:grid;gap:10px">
+    <p class="demo"><b>Versão de demonstração.</b> Nome da loja, sabores, preços e combinações são exemplos e devem ser trocados pelos dados reais da sorveteria.</p>
+    <p>© Doce Polo · Feito para mostrar como um site de sorveteria pode ser interativo</p>
+  </div>
+</footer>
+
+<canvas id="sorvete3d" aria-hidden="true"></canvas>
+<canvas id="confete" aria-hidden="true"></canvas>
+
+<dialog id="dlg">
+  <h3>Quase lá!</h3>
+  <p id="dlg-p" style="color:var(--muted);font-size:15px"></p>
+  <pre id="dlg-msg"></pre>
+  <div class="acoes"><button class="btn suave" id="dlg-copiar" type="button">Copiar mensagem</button><button class="btn primario" id="dlg-fechar" type="button">Fechar</button></div>
+</dialog>
+
+<script type="x-shader/x-vertex" id="vs">#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+</script>
+
+<script type="x-shader/x-fragment" id="fs">#version 300 es
+precision highp float;
+precision highp int;
+out vec4 outColor;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec3 uCam;        // yaw, pitch, distância
+uniform vec3 uTarget;
+uniform float uBound;
+uniform float uFloor;
+uniform int uCont;        // 0 casquinha, 1 copinho, 2 casquinha de chocolate
+uniform vec3 uCol[3];
+uniform vec3 uAcc[3];
+uniform int uPat[3];
+uniform float uVis[3];
+uniform float uPop[3];
+uniform int uTopK;
+uniform int uTop;         // bits: 0 granulado, 1 confete choc, 2 amendoim, 3 coco, 4 paçoca, 5 cereja, 6 wafer
+uniform float uTopAmt;
+uniform vec3 uSyr;
+uniform float uSyrOn;
+uniform float uMelt;
+uniform float uWob;
+
+const float PI = 3.14159265;
+const float R0 = 0.74;
+const float STEPY = 0.98;
+const float SC0 = 0.2;
+
+float hash11(float p) { p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
+float hash21(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec3 hash32(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yxz + 33.33); return fract((p3.xxy + p3.yzz) * p3.zyx); }
+vec3 hash33(vec3 p3) { p3 = fract(p3 * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yxz + 33.33); return fract((p3.xxy + p3.yxx) * p3.zyx); }
+
+float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r) { vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - r; }
+float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+float contBottom() { return uCont == 1 ? -1.85 : -2.25; }
+float contTop() { return uCont == 1 ? -0.1 : -0.18; }
+float contRadius(float y) {
+  float b = contBottom(), t = contTop();
+  float u = clamp((y - b) / (t - b), 0.0, 1.2);
+  return uCont == 1 ? mix(0.5, 0.84, u) : 0.66 * u;
+}
+
+float coneD(vec3 p) {
+  float aY = -2.25, topY = -0.18, Rt = 0.66;
+  float H = topY - aY;
+  vec2 q = vec2(length(p.xz), p.y - aY);
+  float ang = atan(Rt, H);
+  float d = q.x * cos(ang) - q.y * sin(ang);
+  d = max(d, p.y - topY);
+  float u = atan(p.z, p.x) * 6.0, v = p.y * 7.0;
+  float g = smoothstep(0.0, 0.4, min(abs(sin(u + v)), abs(sin(u - v))));
+  d += 0.02 * (1.0 - g) * smoothstep(-2.2, -1.6, p.y);
+  return d * 0.85;
+}
+float cupD(vec3 p) {
+  float b = -1.85, t = -0.1;
+  float u = clamp((p.y - b) / (t - b), 0.0, 1.0);
+  float r = mix(0.5, 0.84, u);
+  float d = (length(p.xz) - r) * 0.93;
+  d = max(d, p.y - t);
+  d = max(d, b - p.y);
+  float inner = (length(p.xz) - (r - 0.06)) * 0.93;
+  d = max(d, -max(inner, b + 0.12 - p.y));
+  return d;
+}
+
+float syrMask(vec3 n) {
+  float a = atan(n.z, n.x);
+  float phi = acos(clamp(n.y, -1.0, 1.0));
+  float drip = pow(0.5 + 0.5 * sin(a * 5.0 + 1.7), 3.0) * 0.55 + pow(0.5 + 0.5 * sin(a * 9.0 + 0.4), 4.0) * 0.35 + pow(0.5 + 0.5 * sin(a * 3.0 + 4.1), 2.0) * 0.2;
+  float lim = 0.78 + drip + 0.05 * sin(uTime * 0.8 + a * 4.0) + 0.5 * uMelt * drip;
+  return 1.0 - smoothstep(lim - 0.05, lim + 0.02, phi);
+}
+
+float scoopR(int k) { return R0 * uVis[k] * (uCont == 1 ? 1.06 : 1.0); }
+vec3 scoopC(int k) { return vec3(0.0, SC0 + float(k) * STEPY, 0.0); }
+vec3 scoopQ(vec3 p, int k) {
+  vec3 q = p - scoopC(k);
+  float pop = uPop[k];
+  float sq = 1.0 + 0.16 * pop + 0.05 * uWob * sin(uTime * 16.0 + float(k) * 1.7);
+  q.y /= sq * (1.0 - 0.1 * uMelt);
+  q.xz *= 1.0 + 0.05 * pop - 0.05 * uMelt;
+  return q;
+}
+
+vec2 map(vec3 p) {
+  vec2 res = vec2(uCont == 1 ? cupD(p) : coneD(p), 0.0);
+  for (int k = 0; k < 3; k++) {
+    if (uVis[k] < 0.02) continue;
+    vec3 q = scoopQ(p, k);
+    float R = scoopR(k);
+    float dS = length(q) - R;
+    dS += 0.010 * sin(q.x * 20.0) * sin(q.y * 18.0) * sin(q.z * 22.0);
+    if (k == uTopK && uSyrOn > 0.01 && dS < 0.3) dS -= 0.026 * syrMask(normalize(q)) * uSyrOn;
+    float a = atan(q.z, q.x);
+    vec2 rq = vec2(length(q.xz) - R * 0.93 + 0.035 * sin(a * 11.0 + float(k) * 2.0), q.y + R * 0.5);
+    float dR = length(rq) - R * 0.2;
+    float d = smin(dS, dR, 0.1) * 0.85;
+    if (d < res.x) res = vec2(d, 1.0);
+  }
+  // cereja e wafer, sobre a bola de cima
+  vec3 tc = scoopC(uTopK);
+  float tr = scoopR(uTopK);
+  if ((uTop & 32) != 0 && uTopAmt > 0.02) {
+    vec3 cc = tc + vec3(0.03, tr * 0.98 + 0.06, 0.04);
+    float cr = 0.15 * uTopAmt;
+    float dc = length(p - cc) - cr;
+    if (dc < res.x) res = vec2(dc, 2.0);
+    float ds = sdCapsule(p, cc + vec3(0.0, cr * 0.8, 0.0), cc + vec3(0.1, cr + 0.3, 0.02), 0.018);
+    if (ds < res.x) res = vec2(ds, 6.0);
+  }
+  if ((uTop & 64) != 0 && uTopAmt > 0.02) {
+    vec3 w = p - (tc + vec3(-0.28, tr * 0.8 + 0.1, -0.12));
+    w.xy = rot(0.55) * w.xy;
+    w.yz = rot(-0.25) * w.yz;
+    float dw = sdBox(w, vec3(0.085, 0.5 * uTopAmt, 0.02)) - 0.006;
+    if (dw < res.x) res = vec2(dw, 3.0);
+  }
+  // gotas escorrendo pelo recipiente
+  if (uMelt > 0.04) {
+    float y0 = SC0 - 0.34;
+    for (int i = 0; i < 6; i++) {
+      float fi = float(i);
+      float ang = (fi + hash11(fi * 7.3)) * (2.0 * PI / 6.0);
+      float len = uMelt * (0.5 + 0.9 * hash11(fi * 3.7 + 1.0));
+      float y1 = max(y0 - len, contBottom() + 0.15);
+      vec3 A = vec3(cos(ang) * (contRadius(y0) + 0.1), y0, sin(ang) * (contRadius(y0) + 0.1));
+      vec3 B = vec3(cos(ang) * (contRadius(y1) + 0.045), y1, sin(ang) * (contRadius(y1) + 0.045));
+      float dd = sdCapsule(p, A, B, 0.05);
+      if (dd < res.x) res = vec2(dd, 4.0);
+    }
+    if (uMelt > 0.4) {
+      float fall = fract(uTime * 0.45);
+      vec3 dp = vec3(0.0, contBottom() - 0.1 - fall * 0.9, 0.0);
+      float dd = length(p - dp) - 0.06 * uMelt * (1.0 - fall * 0.4);
+      if (dd < res.x) res = vec2(dd, 5.0);
+    }
+  }
+  return res;
+}
+
+vec3 calcNormal(vec3 p) {
+  vec2 e = vec2(1.0, -1.0) * 0.003;
+  return normalize(e.xyy * map(p + e.xyy).x + e.yyx * map(p + e.yyx).x + e.yxy * map(p + e.yxy).x + e.xxx * map(p + e.xxx).x);
+}
+float softShadow(vec3 ro, vec3 rd) {
+  float res = 1.0, t = 0.05;
+  for (int i = 0; i < 22; i++) {
+    float h = map(ro + rd * t).x;
+    res = min(res, 9.0 * h / t);
+    t += clamp(h, 0.03, 0.3);
+    if (res < 0.02 || t > 3.5) break;
+  }
+  return clamp(res, 0.0, 1.0);
+}
+float calcAO(vec3 p, vec3 n) {
+  float occ = 0.0, sca = 1.0;
+  for (int i = 0; i < 4; i++) {
+    float h = 0.03 + 0.12 * float(i);
+    occ += (h - map(p + n * h).x) * sca;
+    sca *= 0.8;
+  }
+  return clamp(1.0 - 2.2 * occ, 0.0, 1.0);
+}
+vec3 envCol(vec3 r) {
+  float y = r.y * 0.5 + 0.5;
+  vec3 c = mix(vec3(0.32, 0.26, 0.34), vec3(0.98, 0.95, 1.0), smoothstep(0.15, 0.95, y));
+  c += 0.9 * smoothstep(0.9, 0.97, dot(r, normalize(vec3(-0.5, 0.8, 0.5))));
+  return c;
+}
+
+// cobertura em pedacinhos espalhados pela parte de cima da bola
+bool toppings(vec3 q, vec3 n, out vec3 tcol, out float edge) {
+  tcol = vec3(0.0); edge = 0.0;
+  if ((uTop & 31) == 0 || uTopAmt < 0.02) return false;
+  float cap = smoothstep(0.32, 0.55, n.y);
+  if (cap < 0.01) return false;
+  vec2 uv = q.xz * 8.5;
+  vec2 id = floor(uv);
+  vec2 f = fract(uv) - 0.5;
+  vec3 h = hash32(id);
+  if (h.x > uTopAmt * 0.95 || h.y > 0.86 * cap + 0.1 * cap) return false;
+  int types[5]; int nt = 0;
+  for (int b = 0; b < 5; b++) if (((uTop >> b) & 1) == 1) { types[nt] = b; nt++; }
+  int ty = types[int(floor(h.z * float(nt)))];
+  vec2 o = (hash32(id + 7.7).xy - 0.5) * 0.5;
+  vec2 d = f - o;
+  float ang = hash21(id + 3.3) * PI;
+  vec2 dir = vec2(cos(ang), sin(ang));
+  float along = clamp(dot(d, dir), -0.17, 0.17);
+  float dc = length(d - dir * along);
+  if (ty == 0) {
+    float th = 0.075;
+    if (dc > th) return false;
+    float hue = hash21(id + 9.1);
+    tcol = 0.55 + 0.45 * cos(6.2831 * (hue + vec3(0.0, 0.33, 0.67)));
+    edge = dc / th;
+  } else if (ty == 1) {
+    float r = length(d * vec2(1.0, 1.25));
+    if (r > 0.2) return false;
+    tcol = vec3(0.22, 0.11, 0.07); edge = r / 0.2;
+  } else if (ty == 2) {
+    float r = length(d * vec2(1.0, 1.3));
+    if (r > 0.22) return false;
+    tcol = mix(vec3(0.8, 0.58, 0.33), vec3(0.93, 0.78, 0.52), hash21(id + 1.9)); edge = r / 0.22;
+  } else if (ty == 3) {
+    float th = 0.05;
+    float al2 = clamp(dot(d, dir), -0.2, 0.2);
+    float dc2 = length(d - dir * al2);
+    if (dc2 > th) return false;
+    tcol = vec3(0.98, 0.97, 0.93); edge = dc2 / th;
+  } else {
+    float r = length(d);
+    if (r > 0.14) return false;
+    tcol = mix(vec3(0.84, 0.66, 0.4), vec3(0.93, 0.8, 0.58), hash21(id + 5.5)); edge = r / 0.14;
+  }
+  return true;
+}
+
+void main() {
+  vec2 uv = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;
+  float yaw = uCam.x, pit = uCam.y, dist = uCam.z;
+  vec3 ro = uTarget + dist * vec3(cos(pit) * sin(yaw), sin(pit), cos(pit) * cos(yaw));
+  vec3 ww = normalize(uTarget - ro);
+  vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+  vec3 vv = cross(uu, ww);
+  vec3 rd = normalize(uv.x * uu + uv.y * vv + 2.6 * ww);
+  vec3 bob = vec3(0.0, 0.045 * sin(uTime * 1.4), 0.0);
+
+  // esfera envolvente
+  vec3 oc = ro - uTarget;
+  float bq = dot(oc, rd), cq = dot(oc, oc) - uBound * uBound, disc = bq * bq - cq;
+  vec4 col = vec4(0.0);
+  float tHit = -1.0;
+  if (disc > 0.0) {
+    float sq = sqrt(disc);
+    float t = max(-bq - sq, 0.0), t1 = -bq + sq;
+    for (int i = 0; i < 96; i++) {
+      vec2 h = map(ro + rd * t - bob);
+      if (h.x < 0.0012 * t) { tHit = t; break; }
+      t += h.x;
+      if (t > t1) break;
+    }
+  }
+
+  if (tHit > 0.0) {
+    vec3 p = ro + rd * tHit - bob;
+    vec3 n = calcNormal(p);
+    float id = map(p).y;
+    vec3 alb = vec3(0.8); float gloss = 24.0, specS = 0.15, refl = 0.0;
+
+    if (id < 0.5) {
+      if (uCont == 1) {
+        float a = atan(p.z, p.x);
+        float stripe = step(0.0, sin(a * 8.0));
+        alb = mix(vec3(0.99, 0.97, 0.95), vec3(0.88, 0.2, 0.32), stripe);
+        if (p.y > contTop() - 0.1) alb = mix(alb, vec3(0.9, 0.85, 0.8), 0.5);
+        specS = 0.25; gloss = 40.0;
+      } else {
+        float u = atan(p.z, p.x) * 6.0, v = p.y * 7.0;
+        float g = smoothstep(0.0, 0.4, min(abs(sin(u + v)), abs(sin(u - v))));
+        vec3 base = uCont == 2 ? vec3(0.36, 0.19, 0.1) : vec3(0.9, 0.67, 0.34);
+        alb = mix(base * 0.62, base, g);
+        alb *= 0.9 + 0.1 * smoothstep(-2.25, -0.2, p.y);
+      }
+    } else if (id < 1.5) {
+      int k = 0; float best = 1e5;
+      for (int j = 0; j < 3; j++) {
+        if (uVis[j] < 0.02) continue;
+        float dj = abs(length(scoopQ(p, j)) - scoopR(j));
+        if (dj < best) { best = dj; k = j; }
+      }
+      vec3 q = scoopQ(p, k);
+      vec3 base = uCol[k], acc = uAcc[k];
+      int pat = uPat[k];
+      alb = base;
+      if (pat == 1) { vec3 c = floor(q * 16.0); if (hash33(c).x < 0.1) alb = acc; }
+      else if (pat == 2) { vec3 c = floor(q * 14.0); if (hash33(c + 4.0).x < 0.1) alb = acc; }
+      else if (pat == 3) { float s = sin(q.y * 9.0 + atan(q.z, q.x) * 2.0 + sin(q.x * 6.0) * 2.0); alb = mix(base, acc, smoothstep(0.45, 0.7, s)); }
+      else if (pat == 4) {
+        vec3 c = floor(q * 7.0); vec3 hh = hash33(c); vec3 f = fract(q * 7.0) - 0.5;
+        if (hh.x < 0.5 && length(f - (hh - 0.5) * 0.3) < 0.2 + 0.1 * hh.y) alb = acc;
+      }
+      alb *= 0.96 + 0.08 * hash33(floor(q * 40.0)).x;
+      gloss = 18.0; specS = 0.1;
+      if (k == uTopK && uSyrOn > 0.01) {
+        float m = syrMask(normalize(q)) * uSyrOn;
+        if (m > 0.0) { alb = mix(alb, uSyr, smoothstep(0.1, 0.6, m)); gloss = mix(gloss, 90.0, smoothstep(0.1, 0.6, m)); specS = mix(specS, 0.9, smoothstep(0.1, 0.6, m)); refl = 0.35 * smoothstep(0.3, 0.9, m); }
+      }
+      if (k == uTopK) {
+        vec3 tcn; float ed;
+        if (toppings(q, normalize(q), tcn, ed)) { alb = tcn * (1.0 - 0.3 * smoothstep(0.6, 1.0, ed)); gloss = 40.0; specS = 0.45; refl = 0.0; }
+      }
+    } else if (id < 2.5) { alb = vec3(0.72, 0.02, 0.08); gloss = 90.0; specS = 1.0; refl = 0.35; }
+    else if (id < 3.5) {
+      alb = vec3(0.94, 0.8, 0.55) * (0.88 + 0.12 * step(0.0, sin(p.y * 70.0)));
+      gloss = 30.0; specS = 0.2;
+    }
+    else if (id < 4.5 || id < 5.5) { alb = uCol[0]; gloss = 60.0; specS = 0.5; refl = 0.15; }
+    else { alb = vec3(0.35, 0.22, 0.1); }
+
+    vec3 L1 = normalize(vec3(-0.55, 0.85, 0.55)), L2 = normalize(vec3(0.8, 0.2, -0.4));
+    float sh = softShadow(p + n * 0.02, L1);
+    float ao = calcAO(p, n);
+    float wr = clamp((dot(n, L1) + 0.35) / 1.35, 0.0, 1.0);
+    vec3 c = alb * (0.34 * ao * (0.65 + 0.35 * n.y));
+    c += alb * 0.95 * wr * mix(0.4, 1.0, sh) * vec3(1.0, 0.97, 0.93);
+    c += alb * 0.28 * clamp(dot(n, L2), 0.0, 1.0) * ao * vec3(0.8, 0.9, 1.0);
+    float fre = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 3.0);
+    c += 0.16 * fre * vec3(1.0, 0.92, 0.96) * ao;
+    vec3 hv = normalize(L1 - rd);
+    c += specS * pow(clamp(dot(n, hv), 0.0, 1.0), gloss) * sh * vec3(1.0, 0.98, 0.95) * 1.2;
+    c = mix(c, envCol(reflect(rd, n)), refl * (0.35 + 0.65 * fre));
+    c = pow(clamp(c, 0.0, 1.0), vec3(0.92));
+    col = vec4(c, 1.0);
+  } else if (rd.y < -0.001) {
+    float tf = (uFloor + 0.0 - ro.y) / rd.y;
+    if (tf > 0.0) {
+      vec3 pf = ro + rd * tf;
+      float a = 0.32 * exp(-dot(pf.xz, pf.xz) * 1.2);
+      col = vec4(vec3(0.0), a);
+    }
+  }
+  outColor = col;
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  // ======== DADOS DA LOJA: troque pelos reais ========
+  const LOJA = { nome: 'Doce Polo', whatsapp: '' };      // whatsapp: só números, com DDI e DDD. Ex.: 5511999999999
+  const PRECO_BOLAS = { 1: 10, 2: 17, 3: 23 };
+  const SABORES = [
+    { id: 'choc',    nome: 'Chocolate belga',     cor: [0.36, 0.2, 0.12],   acc: [0.22, 0.12, 0.07], pat: 0, tag: 'clássico',  desc: 'Cacau intenso, cremoso e sem pressa de acabar.' },
+    { id: 'morango', nome: 'Morango',             cor: [0.97, 0.55, 0.65],  acc: [1.0, 0.86, 0.72],  pat: 2, tag: 'clássico',  desc: 'Fruta de verdade, docinho na medida.' },
+    { id: 'baun',    nome: 'Baunilha de Madagascar', cor: [0.98, 0.92, 0.74], acc: [0.32, 0.2, 0.1], pat: 1, tag: 'clássico',  desc: 'Com pontinhos de baunilha e perfume suave.' },
+    { id: 'pist',    nome: 'Pistache',            cor: [0.66, 0.8, 0.45],   acc: [0.42, 0.58, 0.26], pat: 4, tag: 'especial',  desc: 'Pedacinhos crocantes de pistache.' },
+    { id: 'limao',   nome: 'Limão siciliano',     cor: [0.93, 0.96, 0.55],  acc: [0.8, 0.88, 0.35],  pat: 0, tag: 'refrescante', desc: 'Azedinho, leve e geladinho.' },
+    { id: 'maracuja', nome: 'Maracujá',           cor: [1.0, 0.8, 0.24],    acc: [0.22, 0.16, 0.06], pat: 1, tag: 'refrescante', desc: 'Com as sementinhas que todo mundo ama.' },
+    { id: 'coco',    nome: 'Coco queimado',       cor: [0.96, 0.92, 0.84],  acc: [0.72, 0.46, 0.2],  pat: 2, tag: 'especial',  desc: 'Coco tostado e caramelizado.' },
+    { id: 'dleite',  nome: 'Doce de leite',       cor: [0.86, 0.6, 0.31],   acc: [0.64, 0.4, 0.17],  pat: 3, tag: 'clássico',  desc: 'Com ondas de doce de leite pelo meio.' },
+    { id: 'cookies', nome: 'Cookies & cream',     cor: [0.94, 0.9, 0.82],   acc: [0.19, 0.13, 0.11], pat: 4, tag: 'queridinho', desc: 'Pedaços de biscoito de chocolate.' },
+    { id: 'menta',   nome: 'Menta com chocolate', cor: [0.62, 0.88, 0.76],  acc: [0.26, 0.15, 0.1],  pat: 4, tag: 'refrescante', desc: 'Geladinho com lascas de chocolate.' },
+    { id: 'acai',    nome: 'Açaí',                cor: [0.4, 0.17, 0.46],   acc: [0.3, 0.1, 0.36],   pat: 0, tag: 'energia',   desc: 'Intenso, na textura do açaí na tigela.' },
+    { id: 'avela',   nome: 'Avelã crocante',      cor: [0.64, 0.43, 0.28],  acc: [0.38, 0.24, 0.15], pat: 4, tag: 'queridinho', desc: 'Creme de avelã com pedaços crocantes.' },
+  ];
+  const CONTAINERS = [{ id: 0, nome: 'Casquinha', extra: 0 }, { id: 1, nome: 'Copinho', extra: 0 }, { id: 2, nome: 'Casquinha de chocolate', extra: 3 }];
+  const CALDAS = [
+    { id: 'choc',    nome: 'Chocolate',      cor: [0.2, 0.09, 0.05] },
+    { id: 'morango', nome: 'Morango',        cor: [0.86, 0.1, 0.27] },
+    { id: 'caramelo', nome: 'Caramelo',      cor: [0.82, 0.46, 0.1] },
+    { id: 'maracuja', nome: 'Maracujá',      cor: [0.97, 0.72, 0.1] },
+    { id: 'menta',   nome: 'Menta',          cor: [0.18, 0.74, 0.54] },
+    { id: 'dleite',  nome: 'Doce de leite',  cor: [0.72, 0.43, 0.17] },
+  ];
+  const COBERTURAS = [
+    { id: 'granulado', nome: 'Granulado colorido', bit: 0, preco: 2, cor: '#ff5d8f' },
+    { id: 'confete',   nome: 'Confete de chocolate', bit: 1, preco: 2, cor: '#4a2a1c' },
+    { id: 'amendoim',  nome: 'Amendoim',           bit: 2, preco: 2, cor: '#c99a5b' },
+    { id: 'coco',      nome: 'Coco ralado',        bit: 3, preco: 2, cor: '#f6f1e6' },
+    { id: 'pacoca',    nome: 'Paçoca',             bit: 4, preco: 2, cor: '#d9b377' },
+    { id: 'cereja',    nome: 'Cereja',             bit: 5, preco: 3, cor: '#c0102a' },
+    { id: 'wafer',     nome: 'Wafer',              bit: 6, preco: 3, cor: '#eecb8b' },
+  ];
+  const COMBOS = [
+    { nome: 'Sunday Tropical', desc: 'Maracujá, coco e limão com calda de maracujá.', cont: 1, slots: ['maracuja', 'coco', 'limao'], n: 3, calda: 'maracuja', tops: ['coco', 'cereja'] },
+    { nome: 'Brigadeiro Crocante', desc: 'Chocolate e doce de leite com amendoim.', cont: 0, slots: ['choc', 'dleite', 'avela'], n: 2, calda: 'choc', tops: ['granulado', 'amendoim'] },
+    { nome: 'Morango Apaixonado', desc: 'Morango e baunilha, calda de morango e cereja.', cont: 0, slots: ['morango', 'baun', 'choc'], n: 2, calda: 'morango', tops: ['confete', 'cereja'] },
+    { nome: 'Menta Gelada', desc: 'Menta e pistache na casquinha de chocolate.', cont: 2, slots: ['menta', 'pist', 'choc'], n: 2, calda: 'choc', tops: ['wafer', 'confete'] },
+    { nome: 'Açaí Power', desc: 'Açaí com morango, paçoca e coco.', cont: 1, slots: ['acai', 'morango', 'baun'], n: 2, calda: 'dleite', tops: ['pacoca', 'coco'] },
+    { nome: 'Cookie Monstro', desc: 'Cookies & cream em três bolas e muito granulado.', cont: 0, slots: ['cookies', 'choc', 'baun'], n: 3, calda: 'caramelo', tops: ['granulado', 'confete', 'wafer'] },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const brl = n => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: n % 1 ? 2 : 0 });
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sab = id => SABORES.find(s => s.id === id);
+  const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ======== estado ========
+  const st = { cont: 0, n: 2, slots: ['morango', 'baun', 'choc'], slot: 0, calda: 'choc', tops: new Set(['granulado']), temp: 24 };
+  let mexeu = false;                                           // a pessoa já mexeu no montador?
+
+  // ======== interface ========
+  const fita = $('fita');
+  fita.innerHTML = [...SABORES, ...SABORES].map(s => `<span><i style="background:${css(s.cor)}"></i>${s.nome}</span>`).join('');
+
+  function opt(parent, html, pressed, onclick, extra = '') {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt'; b.innerHTML = html; b.setAttribute('aria-pressed', String(pressed)); if (extra) b.title = extra;
+    b.onclick = onclick; parent.appendChild(b); return b;
+  }
+  function render() {
+    const c = $('opCont'); c.innerHTML = '';
+    CONTAINERS.forEach(x => opt(c, x.nome + (x.extra ? ` <small>+${brl(x.extra)}</small>` : ''), st.cont === x.id, () => { st.cont = x.id; toque(); }));
+    const q = $('opQtd'); q.innerHTML = '';
+    [1, 2, 3].forEach(n => opt(q, String(n), st.n === n, () => { st.n = n; if (st.slot >= n) st.slot = n - 1; toque(); }));
+    const b = $('bolas'); b.innerHTML = '';
+    for (let k = 0; k < 3; k++) {
+      const s = sab(st.slots[k]), el = document.createElement('button');
+      el.type = 'button'; el.className = 'bola'; el.disabled = k >= st.n; el.setAttribute('aria-pressed', String(st.slot === k));
+      el.innerHTML = `<i style="background:${css(s.cor)}"></i><span>Bola ${k + 1}</span><small>${s.nome}</small>`;
+      el.onclick = () => { st.slot = k; render(); };
+      b.appendChild(el);
+    }
+    $('dicaBola').textContent = `Escolhendo o sabor da bola ${st.slot + 1}:`;
+    const ch = $('chipsSabor'); ch.innerHTML = '';
+    SABORES.forEach(s => opt(ch, `<i style="background:${css(s.cor)}"></i>${s.nome}`, st.slots[st.slot] === s.id, () => { st.slots[st.slot] = s.id; pop(st.slot); toque(); }));
+    const cd = $('opCalda'); cd.innerHTML = '';
+    opt(cd, 'Sem calda', st.calda === null, () => { st.calda = null; toque(); });
+    CALDAS.forEach(x => opt(cd, `<i style="background:${css(x.cor)}"></i>${x.nome} <small>+${brl(2)}</small>`, st.calda === x.id, () => { st.calda = x.id; toque(); }));
+    const tp = $('opTop'); tp.innerHTML = '';
+    COBERTURAS.forEach(x => opt(tp, `<i style="background:${x.cor}"></i>${x.nome} <small>+${brl(x.preco)}</small>`, st.tops.has(x.id), () => {
+      st.tops.has(x.id) ? st.tops.delete(x.id) : (st.tops.add(x.id), soltaConfete(x.id)); toque();
+    }));
+    resumo();
+  }
+  function totais() {
+    let t = PRECO_BOLAS[st.n] + CONTAINERS[st.cont].extra + (st.calda ? 2 : 0);
+    st.tops.forEach(id => { t += COBERTURAS.find(c => c.id === id).preco; });
+    return t;
+  }
+  function resumo() {
+    const li = [`<li><span>${CONTAINERS[st.cont].nome}</span><span>${CONTAINERS[st.cont].extra ? '+' + brl(CONTAINERS[st.cont].extra) : '—'}</span></li>`];
+    li.push(`<li><span>${st.n} ${st.n > 1 ? 'bolas' : 'bola'}: ${st.slots.slice(0, st.n).map(i => sab(i).nome).join(', ')}</span><span>${brl(PRECO_BOLAS[st.n])}</span></li>`);
+    if (st.calda) li.push(`<li><span>Calda de ${CALDAS.find(c => c.id === st.calda).nome.toLowerCase()}</span><span>+${brl(2)}</span></li>`);
+    st.tops.forEach(id => { const c = COBERTURAS.find(x => x.id === id); li.push(`<li><span>${c.nome}</span><span>+${brl(c.preco)}</span></li>`); });
+    $('resumoLista').innerHTML = li.join('');
+    $('total').textContent = brl(totais());
+    const falta = $('nome').value.trim() ? '' : 'Digite o seu nome para pedir.';
+    $('falta').textContent = falta; $('enviar').disabled = !!falta;
+  }
+  function toque() { mexeu = true; render(); }
+
+  // sabores (cartões com inclinação 3D)
+  const PT = { 1: 'radial-gradient(circle at 20% 60%, rgba(60,30,10,.55) 0 2px, transparent 3px), radial-gradient(circle at 70% 30%, rgba(60,30,10,.55) 0 2px, transparent 3px), radial-gradient(circle at 50% 75%, rgba(60,30,10,.5) 0 2px, transparent 3px)',
+               2: 'radial-gradient(circle at 25% 40%, rgba(255,255,255,.5) 0 3px, transparent 4px), radial-gradient(circle at 65% 65%, rgba(255,255,255,.5) 0 3px, transparent 4px)',
+               3: 'repeating-linear-gradient(115deg, transparent 0 14px, rgba(110,60,20,.35) 14px 20px)',
+               4: 'radial-gradient(circle at 30% 35%, rgba(30,18,12,.6) 0 7px, transparent 8px), radial-gradient(circle at 68% 58%, rgba(30,18,12,.6) 0 6px, transparent 7px), radial-gradient(circle at 40% 75%, rgba(30,18,12,.55) 0 5px, transparent 6px)' };
+  SABORES.forEach(s => {
+    const a = document.createElement('article');
+    a.className = 'flv rev';
+    a.innerHTML = `<div class="esfera" style="--c1:${css(s.cor.map(v => Math.min(1, v * 1.05)))};--c2:${css(s.cor.map(v => v * 0.78))};--pt:${PT[s.pat] || 'none'}"></div>
+      <span class="tag">${s.tag}</span><h3>${s.nome}</h3><p>${s.desc}</p><button class="btn primario" type="button">Quero esse</button>`;
+    a.addEventListener('pointermove', e => {
+      const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      a.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`;
+    });
+    a.addEventListener('pointerleave', () => { a.style.transform = ''; });
+    a.querySelector('button').onclick = () => { st.slots[st.slot] = s.id; pop(st.slot); toque(); $('montar').scrollIntoView({ behavior: 'smooth' }); };
+    $('flavors').appendChild(a);
+  });
+
+  // combinações prontas
+  COMBOS.forEach(c => {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'combo rev';
+    const bolas = c.slots.slice(0, c.n).map(id => `<span class="b" style="background:${css(sab(id).cor)}"></span>`).reverse().join('');
+    let preco = PRECO_BOLAS[c.n] + CONTAINERS[c.cont].extra + (c.calda ? 2 : 0); c.tops.forEach(t => { preco += COBERTURAS.find(x => x.id === t).preco; });
+    el.innerHTML = `<div class="mini">${bolas}<div class="${c.cont === 1 ? 'copo' : 'cone'}"></div></div><h3>${c.nome}</h3><p>${c.desc}</p><span class="preco">${brl(preco)}</span>`;
+    el.onclick = () => { aplica(c); $('montar').scrollIntoView({ behavior: 'smooth' }); };
+    $('combosLista').appendChild(el);
+  });
+  function aplica(c) {
+    st.cont = c.cont; st.n = c.n; st.slots = c.slots.slice(); st.slot = 0; st.calda = c.calda; st.tops = new Set(c.tops);
+    for (let k = 0; k < 3; k++) pop(k, 0.9);
+    soltaConfete(); toque();
+  }
+
+  // calor, sacudir e sorte
+  const MSG = [[26, 'Dia fresquinho: o sorvete está firme.'], [30, 'Esquentando… ele começa a amolecer.'], [34, 'Calor forte! Come rápido, está derretendo.'], [99, 'Ferveu! Isso é uma corrida contra o tempo.']];
+  function calor() {
+    st.temp = +$('temp').value; $('tempOut').textContent = st.temp + ' °C';
+    $('tempMsg').textContent = MSG.find(m => st.temp < m[0])[1];
+    document.documentElement.style.setProperty('--bg', st.temp >= 31 ? (matchMedia('(prefers-color-scheme: dark)').matches ? '#241218' : '#fff0e0') : '');
+  }
+  $('temp').addEventListener('input', () => { mexeu = true; calor(); }); calor();
+  $('btnSacudir').onclick = () => { sacode(); };
+  $('btnSorte').onclick = () => {
+    mexeu = true;
+    const alvo = { cont: Math.floor(Math.random() * 3), n: 1 + Math.floor(Math.random() * 3), calda: Math.random() < 0.85 ? CALDAS[Math.floor(Math.random() * CALDAS.length)].id : null };
+    let i = 0;
+    const roda = () => {
+      for (let k = 0; k < 3; k++) { st.slots[k] = SABORES[Math.floor(Math.random() * SABORES.length)].id; pop(k, 0.6); }
+      render(); i++;
+      if (i < 12) setTimeout(roda, 70 + i * 22);
+      else {
+        st.cont = alvo.cont; st.n = alvo.n; st.calda = alvo.calda;
+        const t = new Set(); COBERTURAS.forEach(c => { if (Math.random() < 0.35) t.add(c.id); }); st.tops = t;
+        for (let k = 0; k < 3; k++) pop(k, 1); soltaConfete(); render();
+      }
+    };
+    roda();
+  };
+
+  // pedido
+  $('nome').addEventListener('input', resumo);
+  try { $('nome').value = localStorage.getItem('dp-nome') || ''; } catch (e) { /* ok */ }
+  $('enviar').onclick = () => {
+    const msg = [`Olá, ${LOJA.nome}! Quero montar este sorvete:`, '',
+      `• ${CONTAINERS[st.cont].nome}`, `• ${st.n} ${st.n > 1 ? 'bolas' : 'bola'}: ${st.slots.slice(0, st.n).map(i => sab(i).nome).join(', ')}`,
+      `• Calda: ${st.calda ? CALDAS.find(c => c.id === st.calda).nome : 'sem calda'}`,
+      `• Coberturas: ${st.tops.size ? [...st.tops].map(id => COBERTURAS.find(c => c.id === id).nome).join(', ') : 'nenhuma'}`, '',
+      `Total: ${brl(totais())}`, `Nome: ${$('nome').value.trim()}`].join('\n');
+    try { localStorage.setItem('dp-nome', $('nome').value.trim()); } catch (e) { /* ok */ }
+    if (LOJA.whatsapp) { window.open(`https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener'); return; }
+    $('dlg-p').textContent = 'O WhatsApp da loja ainda não foi configurado neste exemplo. Quando estiver, este botão abre a conversa com esta mensagem pronta:';
+    $('dlg-msg').textContent = msg; $('dlg').showModal();
+  };
+  $('dlg-copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText($('dlg-msg').textContent); $('dlg-copiar').textContent = 'Copiado!'; } catch (e) { $('dlg-copiar').textContent = 'Copie o texto acima'; }
+    setTimeout(() => { $('dlg-copiar').textContent = 'Copiar mensagem'; }, 1800);
+  };
+  $('dlg-fechar').onclick = () => $('dlg').close();
+
+  // aparecer ao rolar
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.1 });
+    document.querySelectorAll('.rev').forEach(el => io.observe(el));
+  } else document.querySelectorAll('.rev').forEach(el => el.classList.add('in'));
+
+  // ======== sorvete 3D (WebGL2) ========
+  const cv = $('sorvete3d'), cf = $('confete'), cfx = cf.getContext('2d');
+  const W0 = 560, H0 = 640;                      // tamanho "de referência" da tela do 3D, em pixels CSS
+  let gl = null, U = {}, prog = null;
+  const cam = { yaw: 0.5, pit: 0.22, dist: 6, tx: 0, ty: -0.6, tz: 0 };
+  const vis = [1, 1, 0], popv = [0, 0, 0], colAtual = [[1, 1, 1], [1, 1, 1], [1, 1, 1]];
+  let wob = 0, meltV = 0, topAmt = 0, topAnterior = 0, syrOn = 1, syrCol = [0.2, 0.1, 0.05];
+  let q = Math.min(devicePixelRatio || 1, 1.5) * 0.85, qMax = q;
+  const drag = { on: false, x: 0, y: 0, vx: 0, ativo: null };
+  let ultimoToque = 0;
+
+  function pop(k, v = 1) { popv[k] = v; }
+  function sacode() { wob = 1; soltaConfete(); }
+
+  function iniciaGL() {
+    gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return false;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; };
+    const vs = sh(gl.VERTEX_SHADER, $('vs').textContent.trim()), fs = sh(gl.FRAGMENT_SHADER, $('fs').textContent.trim());
+    if (!vs || !fs) return false;
+    prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return false; }
+    gl.useProgram(prog);
+    ['uRes', 'uTime', 'uCam', 'uTarget', 'uBound', 'uFloor', 'uCont', 'uCol', 'uAcc', 'uPat', 'uVis', 'uPop', 'uTopK', 'uTop', 'uTopAmt', 'uSyr', 'uSyrOn', 'uMelt', 'uWob']
+      .forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+  function tamanho() {
+    cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px';
+    cv.width = Math.round(W0 * q); cv.height = Math.round(H0 * q);
+    cf.width = W0; cf.height = H0; cf.style.width = W0 + 'px'; cf.style.height = H0 + 'px';
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  // câmera idêntica à do shader, para posicionar o confete em cima do sorvete
+  function projeta(x, y, z) {
+    const ro = [cam.tx + cam.dist * Math.cos(cam.pit) * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pit), cam.tz + cam.dist * Math.cos(cam.pit) * Math.cos(cam.yaw)];
+    let w = [cam.tx - ro[0], cam.ty - ro[1], cam.tz - ro[2]]; const wl = Math.hypot(...w); w = w.map(v => v / wl);
+    let u = [w[2], 0, -w[0]]; const ul = Math.hypot(...u); u = u.map(v => v / ul);
+    const v = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const d = [x - ro[0], y - ro[1], z - ro[2]];
+    const zc = d[0] * w[0] + d[1] * w[1] + d[2] * w[2];
+    const ux = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / zc * 2.6, uy = (d[0] * v[0] + d[1] * v[1] + d[2] * v[2]) / zc * 2.6;
+    return [(ux * H0 + W0) / 2, (H0 - uy * H0) / 2];
+  }
+
+  // confete caindo sobre a bola de cima
+  const confete = [];
+  function soltaConfete(qual) {
+    const cores = qual === 'cereja' ? ['#c0102a', '#e23b52'] : qual === 'coco' ? ['#ffffff', '#f3ece0'] : qual === 'amendoim' ? ['#c99a5b', '#e0b97a'] : qual === 'confete' ? ['#4a2a1c', '#6b3d27'] : qual === 'pacoca' ? ['#d9b377', '#c79a58'] : ['#ff5d8f', '#ffd24a', '#5ed9bd', '#7f7dff', '#ff9a3c'];
+    const k = Math.max(0, Math.round(vis[0] + vis[1] + vis[2]) - 1);
+    const topo = projeta(0, 0.2 + k * 0.98 + 0.7, 0);
+    for (let i = 0; i < 46; i++) confete.push({ x: topo[0] + (Math.random() - 0.5) * 120, y: topo[1] - 230 - Math.random() * 120, vx: (Math.random() - 0.5) * 40, vy: 60 + Math.random() * 140, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: cores[Math.floor(Math.random() * cores.length)], vida: 0, fim: topo[1] + (Math.random() - 0.3) * 24 });
+  }
+  function desenhaConfete(dt) {
+    cfx.clearRect(0, 0, W0, H0);
+    for (let i = confete.length - 1; i >= 0; i--) {
+      const p = confete[i];
+      p.vy += 360 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      if (p.y > p.fim) { confete.splice(i, 1); continue; }
+      cfx.save(); cfx.translate(p.x, p.y); cfx.rotate(p.r); cfx.fillStyle = p.c; cfx.fillRect(-4, -1.6, 8, 3.2); cfx.restore();
+    }
+  }
+
+  // arrastar para girar
+  function liga(el) {
+    el.addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.vx = 0; drag.ativo = el; drag.moveu = 0; ultimoToque = performance.now(); try { el.setPointerCapture(e.pointerId); } catch (_) { /* ok */ } });
+    el.addEventListener('pointermove', e => {
+      if (!drag.on || drag.ativo !== el) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moveu += Math.abs(dx) + Math.abs(dy);
+      cam.yaw -= dx * 0.012; cam.pit = clamp(cam.pit + dy * 0.008, -0.15, 1.0); drag.vx = -dx * 0.012; ultimoToque = performance.now();
+    });
+    const fim = () => { if (drag.on && drag.moveu < 6) sacode(); drag.on = false; };
+    el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', () => { drag.on = false; });
+  }
+
+  const stageH = $('stageHero'), stageB = $('stageB');
+  const pos = { x: 0, y: 0, s: 0.5 }, ini = { ok: false };
+  let dock = false;
+  cv.addEventListener('click', () => { if (dock) $('montar').scrollIntoView({ behavior: 'smooth' }); });
+
+  // ciclo de combinações no herói enquanto ninguém mexeu
+  let combo = 0, tCombo = 0;
+
+  function quadro(now, dt, t) {
+    // alvo: o palco que está à vista (montador ou herói); senão, um cantinho
+    const vh = innerHeight, vw = innerWidth;
+    const rB = stageB.getBoundingClientRect(), rH = stageH.getBoundingClientRect();
+    let alvo, escala;
+    const vB = rB.top < vh * 0.75 && rB.bottom > vh * 0.15, vH = rH.bottom > vh * 0.1 && rH.top < vh * 0.8;
+    dock = false;
+    if (vB) { alvo = [rB.left + rB.width / 2, rB.top + rB.height / 2]; escala = Math.min(rB.width / W0 * 1.15, rB.height / H0 * 1.02); }
+    else if (vH) { alvo = [rH.left + rH.width / 2, rH.top + rH.height / 2]; escala = Math.min(rH.width / W0 * 1.2, rH.height / H0 * 1.02); }
+    else { dock = true; const s = vw < 700 ? 0.2 : 0.26; alvo = [vw - W0 * s * 0.42 - 8, vh - H0 * s * 0.5 - 16]; escala = s; }
+    if (!ini.ok) { pos.x = alvo[0]; pos.y = alvo[1]; pos.s = escala; ini.ok = true; }
+    const ease = 1 - Math.pow(0.0008, dt);
+    pos.x += (alvo[0] - pos.x) * ease; pos.y += (alvo[1] - pos.y) * ease; pos.s += (escala - pos.s) * ease;
+    const tr = `translate(${pos.x - W0 / 2 * pos.s}px, ${pos.y - H0 / 2 * pos.s}px) scale(${pos.s})`;
+    cv.style.transform = tr; cf.style.transform = tr; cv.classList.toggle('dock', dock);
+
+    // herói: alterna combinações até a pessoa montar o seu
+    let cfg = st;
+    if (!mexeu) {
+      tCombo += dt;
+      if (tCombo > 4.5) { tCombo = 0; combo = (combo + 1) % COMBOS.length; const c = COMBOS[combo]; cfg = { cont: c.cont, n: c.n, slots: c.slots, calda: c.calda, tops: new Set(c.tops), temp: 24 }; heroCfg = cfg; for (let k = 0; k < 3; k++) pop(k, 0.9); soltaConfete(); }
+      cfg = heroCfg;
+    }
+    // números para o shader
+    const nVis = cfg.n;
+    for (let k = 0; k < 3; k++) { vis[k] += ((k < nVis ? 1 : 0) - vis[k]) * (1 - Math.pow(0.002, dt)); popv[k] *= Math.pow(0.012, dt); }
+    const sCfg = (id) => sab(id);
+    for (let k = 0; k < 3; k++) { const c = sCfg(cfg.slots[k]).cor, f = 1 - Math.pow(0.0015, dt); for (let j = 0; j < 3; j++) colAtual[k][j] += (c[j] - colAtual[k][j]) * f; }
+    const calda = cfg.calda ? CALDAS.find(c => c.id === cfg.calda) : null;
+    if (calda) for (let j = 0; j < 3; j++) syrCol[j] += (calda.cor[j] - syrCol[j]) * (1 - Math.pow(0.002, dt));
+    syrOn += ((calda ? 1 : 0) - syrOn) * (1 - Math.pow(0.002, dt));
+    let bits = 0; cfg.tops.forEach(id => { bits |= 1 << COBERTURAS.find(c => c.id === id).bit; });
+    const meltAlvo = clamp((((mexeu ? st.temp : 24) - 26) / 12), 0, 1);
+    meltV += (meltAlvo - meltV) * (1 - Math.pow(0.02, dt));
+    topAnterior = bits;
+    topAmt += ((bits ? 1 : 0) - topAmt) * (1 - Math.pow(0.004, dt));
+    wob *= Math.pow(0.08, dt);
+
+    // câmera: gira sozinha quando ninguém segura
+    if (!drag.on) { cam.yaw += drag.vx; drag.vx *= Math.pow(0.05, dt); if (!reduz && performance.now() - ultimoToque > 1500) cam.yaw += dt * 0.35; }
+    const base = cfg.cont === 1 ? -1.85 : -2.25;
+    const nv = Math.max(1, vis[0] + vis[1] + vis[2]);
+    const topoY = 0.2 + (nv - 1) * 0.98 + 0.74 + ((bits & 96) ? 0.5 : 0.05);
+    const alt = topoY - base;
+    cam.ty += ((base + topoY) / 2 - cam.ty) * (1 - Math.pow(0.01, dt));
+    cam.dist += (Math.max(5.6, 2.6 * alt / 2 * 1.5) - cam.dist) * (1 - Math.pow(0.01, dt));
+
+    // envia ao shader
+    const topK = Math.max(0, Math.min(2, Math.round(nv) - 1));
+    gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uTime, t);
+    gl.uniform3f(U.uCam, cam.yaw, cam.pit, cam.dist); gl.uniform3f(U.uTarget, cam.tx, cam.ty, cam.tz);
+    gl.uniform1f(U.uBound, 3.0 + nv * 0.55); gl.uniform1f(U.uFloor, base - 0.85);
+    gl.uniform1i(U.uCont, cfg.cont);
+    gl.uniform3fv(U.uCol, new Float32Array(colAtual.flat()));
+    gl.uniform3fv(U.uAcc, new Float32Array(cfg.slots.flatMap(id => sCfg(id).acc)));
+    gl.uniform1iv(U.uPat, new Int32Array(cfg.slots.map(id => sCfg(id).pat)));
+    gl.uniform1fv(U.uVis, new Float32Array(vis)); gl.uniform1fv(U.uPop, new Float32Array(popv));
+    gl.uniform1i(U.uTopK, topK); gl.uniform1i(U.uTop, bits); gl.uniform1f(U.uTopAmt, topAmt);
+    gl.uniform3f(U.uSyr, syrCol[0], syrCol[1], syrCol[2]); gl.uniform1f(U.uSyrOn, syrOn);
+    gl.uniform1f(U.uMelt, meltV); gl.uniform1f(U.uWob, wob);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    desenhaConfete(dt);
+  }
+  let heroCfg = { cont: COMBOS[0].cont, n: COMBOS[0].n, slots: COMBOS[0].slots, calda: COMBOS[0].calda, tops: new Set(COMBOS[0].tops), temp: 24 };
+
+  render();
+  if (!iniciaGL()) {
+    [stageH, stageB].forEach(s => { const m = document.createElement('div'); m.className = 'sem3d'; m.style.display = 'grid'; m.textContent = 'O seu navegador não conseguiu abrir o 3D, mas o montador continua funcionando.'; s.appendChild(m); });
+    cv.style.display = 'none'; cf.style.display = 'none';
+    return;
+  }
+  liga(stageH); liga(stageB);
+  for (let k = 0; k < 3; k++) { colAtual[k] = sab(heroCfg.slots[k]).cor.slice(); }
+  vis[0] = 1; vis[1] = 1; vis[2] = 0;
+  tamanho();
+  window.addEventListener('resize', () => { tamanho(); });
+
+  // qualidade adaptativa: baixa a resolução se estiver pesado
+  let acum = 0, nq = 0, ultimo = performance.now();
+  const t0 = ultimo;
+  const params = new URLSearchParams(location.search);
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - ultimo) / 1000); ultimo = now;
+    acum += dt; nq++;
+    if (nq >= 30) {
+      const media = acum / nq; acum = 0; nq = 0;
+      if (media > 0.032 && q > 0.45) { q *= 0.85; tamanho(); } else if (media < 0.019 && q < qMax) { q = Math.min(qMax, q * 1.08); tamanho(); }
+    }
+    quadro(now, dt, (now - t0) / 1000);
+  }
+  if (params.has('q')) { q = qMax = +params.get('q'); tamanho(); }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
