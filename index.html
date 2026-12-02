@@ -11,21 +11,23 @@
 <style>
   :root {
     box-sizing: border-box; color-scheme: light;
-    --bg: #fff7ee; --surface: #ffffff; --surface-2: #ffece0; --ink: #3a2230; --muted: #7c6272; --line: #f1ddd0;
-    --brand: #e0457b; --brand-ink: #ffffff; --brand-soft: #ffe0ea; --mint: #38b79a; --sun: #ffb52e;
-    --shadow: 0 12px 34px rgba(120, 50, 70, .13);
+    /* creme de baunilha: aconchego e apetite; rosa-morango: doçura e vontade de agir (botões);
+       verde-menta: frescor; amarelo: alegria e energia (preços); azul-céu: sensação de gelado; marrom-chocolate: calor no texto */
+    --bg: #fff9f1; --surface: #ffffff; --surface-2: #ffeedd; --ink: #4b2e2b; --muted: #8a6a63; --line: #f3e2d3;
+    --brand: #ec5b83; --brand-ink: #ffffff; --brand-soft: #ffdfe8; --mint: #45c4a8; --sun: #ffc247; --sky: #7fcdf5;
+    --shadow: 0 12px 34px rgba(140, 70, 70, .13);
     --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      color-scheme: dark; --bg: #1d1218; --surface: #2a1b23; --surface-2: #33212b; --ink: #fbeee6; --muted: #c4a8b4; --line: #43303b;
-      --brand: #ff6b9d; --brand-ink: #2b0f1b; --brand-soft: #4a2433; --mint: #5ed9bd; --sun: #ffc65a; --shadow: 0 12px 34px rgba(0,0,0,.45);
+      color-scheme: dark; --bg: #231615; --surface: #2f1e1c; --surface-2: #3a2623; --ink: #fff0e4; --muted: #cdaea4; --line: #4a332f;
+      --brand: #ff7a9f; --brand-ink: #3a0f1d; --brand-soft: #4d2833; --mint: #66dcc0; --sun: #ffd06a; --sky: #8fd6f8; --shadow: 0 12px 34px rgba(0,0,0,.45);
     }
   }
   :root[data-theme="dark"] {
-    color-scheme: dark; --bg: #1d1218; --surface: #2a1b23; --surface-2: #33212b; --ink: #fbeee6; --muted: #c4a8b4; --line: #43303b;
-    --brand: #ff6b9d; --brand-ink: #2b0f1b; --brand-soft: #4a2433; --mint: #5ed9bd; --sun: #ffc65a; --shadow: 0 12px 34px rgba(0,0,0,.45);
+    color-scheme: dark; --bg: #231615; --surface: #2f1e1c; --surface-2: #3a2623; --ink: #fff0e4; --muted: #cdaea4; --line: #4a332f;
+    --brand: #ff7a9f; --brand-ink: #3a0f1d; --brand-soft: #4d2833; --mint: #66dcc0; --sun: #ffd06a; --sky: #8fd6f8; --shadow: 0 12px 34px rgba(0,0,0,.45);
   }
   *, *::before, *::after { box-sizing: inherit; }
   html { scroll-behavior: smooth; scroll-padding-top: 76px; }
@@ -116,18 +118,23 @@
   .resumo input::placeholder { color: color-mix(in srgb, var(--bg) 60%, transparent); }
   .resumo .falta { font-size: 13px; text-align: center; min-height: 18px; opacity: .8; }
 
-  /* sabores */
-  .flavors { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; perspective: 900px; }
-  .flv { text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 26px 18px 20px; display: grid; gap: 8px; justify-items: center; transition: transform .18s ease-out, box-shadow .2s; transform-style: preserve-3d; will-change: transform; }
-  .flv:hover { box-shadow: var(--shadow); }
-  .esfera { width: 112px; height: 112px; border-radius: 50%; transform: translateZ(40px); position: relative;
-    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.75) 0 9%, rgba(255,255,255,0) 28%), radial-gradient(circle at 50% 50%, var(--c1) 0 55%, var(--c2) 100%);
-    box-shadow: inset -12px -14px 22px rgba(0,0,0,.18), 0 18px 20px -8px rgba(0,0,0,.28); }
-  .esfera::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--pt, none); opacity: .85; mix-blend-mode: multiply; }
-  .flv h3 { font-size: 20px; transform: translateZ(22px); } .flv p { color: var(--muted); font-size: 13px; transform: translateZ(14px); min-height: 40px; }
-  .flv .tag { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mint); font-weight: 700; transform: translateZ(14px); }
-  .flv .btn { transform: translateZ(26px); padding: 9px 16px; font-size: 14px; }
-
+  /* humor */
+  .humores { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .humor { border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 12px 20px; font: 600 16px var(--display); display: inline-flex; align-items: center; gap: 10px; transition: all .18s ease; }
+  .humor i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: inset -3px -3px 0 rgba(0,0,0,.14); transition: transform .25s ease; }
+  .humor:hover { transform: translateY(-2px); border-color: var(--c); } .humor:hover i { transform: scale(1.25); }
+  .humor[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #3b2320; }
+  .humor-res { display: none; background: var(--surface); border: 1.5px solid var(--line); border-radius: 24px; padding: 22px; gap: 14px; grid-template-columns: 1fr; align-items: center; box-shadow: var(--shadow); }
+  .humor-res.on { display: grid; animation: surge .45s ease; }
+  @media (min-width: 720px) { .humor-res { grid-template-columns: 140px 1fr auto; } }
+  .humor-res h3 { font-size: 26px; } .humor-res p { color: var(--muted); }
+  .humor-res .nota { border-left: 4px solid var(--c, var(--brand)); padding-left: 12px; margin-top: 6px; }
+  @keyframes surge { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .resumo .btn.suave { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 40%, transparent); }
+  .resumo .btn.suave:hover { border-color: var(--sun); }
+  .favs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fav { display: inline-flex; align-items: center; border-radius: 999px; background: color-mix(in srgb, var(--bg) 14%, transparent); overflow: hidden; font-size: 13px; }
+  .fav button { border: 0; background: transparent; color: var(--bg); padding: 7px 12px; } .fav button:hover { background: color-mix(in srgb, var(--bg) 18%, transparent); }
   /* combinações */
   .combos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
   .combo { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 24px; padding: 20px; display: grid; gap: 10px; transition: transform .18s ease, box-shadow .2s, border-color .2s; }
@@ -163,7 +170,7 @@
       Doce Polo
     </a>
     <nav>
-      <a class="link" href="#montar">Monte o seu</a><a class="link" href="#sabores">Sabores</a><a class="link" href="#combos">Combinações</a>
+      <a class="link" href="#montar">Monte o seu</a><a class="link" href="#humor">Humor</a><a class="link" href="#combos">Combinações</a>
       <a class="btn primario" href="#montar">Montar sorvete</a>
     </nav>
   </div>
@@ -175,10 +182,10 @@
       <div class="hero-texto">
         <span class="eyebrow">Sorveteria artesanal</span>
         <h1>Seu sorvete, do <em>seu jeito</em>.</h1>
-        <p class="sub">Escolha os sabores, a calda e as coberturas e veja tudo ganhar forma em 3D. Gire, sacuda, esquente… e peça pelo WhatsApp.</p>
+        <p class="sub">Aqui você monta o sorvete do jeito que imaginar: escolhe os sabores, a calda e as coberturas e vê o resultado na hora. Quando ficar do seu gosto, é só mandar o pedido pelo WhatsApp.</p>
         <div class="acoes"><a class="btn primario" href="#montar">Montar o meu</a><a class="btn suave" href="#combos">Ver combinações</a></div>
       </div>
-      <div class="stage" id="stageHero"><span class="dica">Arraste para girar · toque para sacudir</span></div>
+      <div class="stage" id="stageHero"><span class="dica">Arraste para girar</span></div>
     </div>
   </section>
   <div class="fita" aria-hidden="true"><div id="fita"></div></div>
@@ -195,7 +202,6 @@
             <small id="tempMsg"></small>
           </div>
           <div class="linha-btn">
-            <button class="btn suave" id="btnSacudir" type="button">Sacudir</button>
             <button class="btn suave" id="btnSorte" type="button">Surpreenda-me</button>
           </div>
         </div>
@@ -218,20 +224,23 @@
             <input id="nome" type="text" autocomplete="given-name" placeholder="Seu nome">
             <button class="btn primario" id="enviar" type="button">Pedir pelo WhatsApp</button>
             <p class="falta" id="falta"></p>
+            <button class="btn suave" id="salvar" type="button">Guardar esta receita</button>
+            <div class="favs" id="favs"></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="bloco" id="sabores" style="background:var(--surface-2)">
+  <section class="bloco" id="humor" style="background: color-mix(in srgb, var(--sun) 16%, var(--bg))">
     <div class="wrap">
-      <div class="titulo rev"><span class="eyebrow">Sabores</span><h2>Do clássico ao ousado</h2><p>Passe o mouse (ou o dedo) sobre os cartões. Toque em “Quero esse” para colocar o sabor na bola selecionada.</p></div>
-      <div class="flavors" id="flavors"></div>
+      <div class="titulo rev"><span class="eyebrow">Sorvete por humor</span><h2>Como você está hoje?</h2><p>Cada cor passa uma sensação. Escolha o seu humor e o sorvete 3D já muda para a combinação que mais combina com ele.</p></div>
+      <div class="humores rev" id="humores" role="group" aria-label="Escolha o seu humor"></div>
+      <div class="humor-res" id="humorRes" aria-live="polite"></div>
     </div>
   </section>
 
-  <section class="bloco" id="combos">
+  <section class="bloco" id="combos" style="background: color-mix(in srgb, var(--mint) 13%, var(--bg))">
     <div class="wrap">
       <div class="titulo rev"><span class="eyebrow">Combinações da casa</span><h2>Sem ideia? A gente ajuda.</h2><p>Escolha uma receita pronta: ela aparece no sorvete 3D e você ainda pode mexer em tudo.</p></div>
       <div class="combos" id="combosLista"></div>
@@ -707,25 +716,6 @@ void main() {
   }
   function toque() { mexeu = true; render(); }
 
-  // sabores (cartões com inclinação 3D)
-  const PT = { 1: 'radial-gradient(circle at 20% 60%, rgba(60,30,10,.55) 0 2px, transparent 3px), radial-gradient(circle at 70% 30%, rgba(60,30,10,.55) 0 2px, transparent 3px), radial-gradient(circle at 50% 75%, rgba(60,30,10,.5) 0 2px, transparent 3px)',
-               2: 'radial-gradient(circle at 25% 40%, rgba(255,255,255,.5) 0 3px, transparent 4px), radial-gradient(circle at 65% 65%, rgba(255,255,255,.5) 0 3px, transparent 4px)',
-               3: 'repeating-linear-gradient(115deg, transparent 0 14px, rgba(110,60,20,.35) 14px 20px)',
-               4: 'radial-gradient(circle at 30% 35%, rgba(30,18,12,.6) 0 7px, transparent 8px), radial-gradient(circle at 68% 58%, rgba(30,18,12,.6) 0 6px, transparent 7px), radial-gradient(circle at 40% 75%, rgba(30,18,12,.55) 0 5px, transparent 6px)' };
-  SABORES.forEach(s => {
-    const a = document.createElement('article');
-    a.className = 'flv rev';
-    a.innerHTML = `<div class="esfera" style="--c1:${css(s.cor.map(v => Math.min(1, v * 1.05)))};--c2:${css(s.cor.map(v => v * 0.78))};--pt:${PT[s.pat] || 'none'}"></div>
-      <span class="tag">${s.tag}</span><h3>${s.nome}</h3><p>${s.desc}</p><button class="btn primario" type="button">Quero esse</button>`;
-    a.addEventListener('pointermove', e => {
-      const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      a.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`;
-    });
-    a.addEventListener('pointerleave', () => { a.style.transform = ''; });
-    a.querySelector('button').onclick = () => { st.slots[st.slot] = s.id; pop(st.slot); toque(); $('montar').scrollIntoView({ behavior: 'smooth' }); };
-    $('flavors').appendChild(a);
-  });
-
   // combinações prontas
   COMBOS.forEach(c => {
     const el = document.createElement('button');
@@ -736,6 +726,51 @@ void main() {
     el.onclick = () => { aplica(c); $('montar').scrollIntoView({ behavior: 'smooth' }); };
     $('combosLista').appendChild(el);
   });
+  // humor -> combinação (a cor de cada humor combina com a sensação que ele passa)
+  const HUMORES = [
+    { nome: 'Animado',           cor: '#ffc247', combo: 0, nota: 'Amarelo e laranja lembram sol, alegria e energia: perfeitos para um dia bom.' },
+    { nome: 'Tranquilo',         cor: '#45c4a8', combo: 3, nota: 'Verde-menta e azul passam calma e a sensação de frescor.' },
+    { nome: 'Apaixonado',        cor: '#ec5b83', combo: 2, nota: 'O rosa traz carinho, doçura e um clima romântico.' },
+    { nome: 'Precisando de colo', cor: '#b98862', combo: 1, nota: 'Tons de chocolate e doce de leite passam aconchego e conforto.' },
+    { nome: 'Aventureiro',       cor: '#9a6fd0', combo: 4, nota: 'O roxo desperta curiosidade e vontade de provar algo diferente.' },
+  ];
+  const humores = $('humores');
+  HUMORES.forEach((h, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'humor'; b.style.setProperty('--c', h.cor); b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<i></i>${h.nome}`;
+    b.onclick = () => {
+      humores.querySelectorAll('.humor').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true');
+      const c = COMBOS[h.combo]; aplica(c);
+      const bolas = c.slots.slice(0, c.n).map(id => `<span class="b" style="background:${css(sab(id).cor)}"></span>`).reverse().join('');
+      const res = $('humorRes'); res.style.setProperty('--c', h.cor); res.classList.remove('on'); void res.offsetWidth; res.classList.add('on');
+      res.innerHTML = `<div class="mini">${bolas}<div class="${c.cont === 1 ? 'copo' : 'cone'}"></div></div>
+        <div><span class="eyebrow">Para quem está ${h.nome.toLowerCase()}</span><h3>${c.nome}</h3><p>${c.desc}</p><p class="nota">${h.nota}</p></div>
+        <a class="btn primario" href="#montar">Ajustar no montador</a>`;
+    };
+    humores.appendChild(b);
+  });
+
+  // receitas guardadas (ficam salvas neste aparelho)
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem('dp-favs') || '[]'); } catch (e) { favs = []; }
+  function guardaFavs() { try { localStorage.setItem('dp-favs', JSON.stringify(favs)); } catch (e) { /* ok */ } }
+  function renderFavs() {
+    const el = $('favs'); el.innerHTML = '';
+    favs.forEach((f, i) => {
+      const d = document.createElement('span'); d.className = 'fav';
+      const a = document.createElement('button'); a.type = 'button'; a.textContent = `${f.n} ${f.n > 1 ? 'bolas' : 'bola'} · ${sab(f.slots[0]).nome}`; a.onclick = () => aplica(f);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Apagar receita'); x.onclick = () => { favs.splice(i, 1); guardaFavs(); renderFavs(); };
+      d.append(a, x); el.appendChild(d);
+    });
+  }
+  $('salvar').onclick = () => {
+    favs.push({ cont: st.cont, n: st.n, slots: st.slots.slice(), calda: st.calda, tops: [...st.tops] });
+    if (favs.length > 5) favs.shift();
+    guardaFavs(); renderFavs();
+  };
+  renderFavs();
+
   function aplica(c) {
     st.cont = c.cont; st.n = c.n; st.slots = c.slots.slice(); st.slot = 0; st.calda = c.calda; st.tops = new Set(c.tops);
     for (let k = 0; k < 3; k++) pop(k, 0.9);
@@ -746,11 +781,12 @@ void main() {
   const MSG = [[26, 'Dia fresquinho: o sorvete está firme.'], [30, 'Esquentando… ele começa a amolecer.'], [34, 'Calor forte! Come rápido, está derretendo.'], [99, 'Ferveu! Isso é uma corrida contra o tempo.']];
   function calor() {
     st.temp = +$('temp').value; $('tempOut').textContent = st.temp + ' °C';
+    const quente = (st.temp - 20) / 20, corT = `color-mix(in srgb, var(--sky) ${Math.round(100 - quente * 100)}%, #ff7a3d)`;
+    $('temp').style.accentColor = corT; $('tempOut').style.color = corT;
     $('tempMsg').textContent = MSG.find(m => st.temp < m[0])[1];
     document.documentElement.style.setProperty('--bg', st.temp >= 31 ? (matchMedia('(prefers-color-scheme: dark)').matches ? '#241218' : '#fff0e0') : '');
   }
   $('temp').addEventListener('input', () => { mexeu = true; calor(); }); calor();
-  $('btnSacudir').onclick = () => { sacode(); };
   $('btnSorte').onclick = () => {
     mexeu = true;
     const alvo = { cont: Math.floor(Math.random() * 3), n: 1 + Math.floor(Math.random() * 3), calda: Math.random() < 0.85 ? CALDAS[Math.floor(Math.random() * CALDAS.length)].id : null };
@@ -806,7 +842,6 @@ void main() {
   let ultimoToque = 0;
 
   function pop(k, v = 1) { popv[k] = v; }
-  function sacode() { wob = 1; soltaConfete(); }
 
   function iniciaGL() {
     gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -867,7 +902,7 @@ void main() {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moveu += Math.abs(dx) + Math.abs(dy);
       cam.yaw -= dx * 0.012; cam.pit = clamp(cam.pit + dy * 0.008, -0.15, 1.0); drag.vx = -dx * 0.012; ultimoToque = performance.now();
     });
-    const fim = () => { if (drag.on && drag.moveu < 6) sacode(); drag.on = false; };
+    const fim = () => { drag.on = false; };
     el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', () => { drag.on = false; });
   }
 
@@ -888,7 +923,7 @@ void main() {
     dock = false;
     if (vB) { alvo = [rB.left + rB.width / 2, rB.top + rB.height / 2]; escala = Math.min(rB.width / W0 * 1.15, rB.height / H0 * 1.02); }
     else if (vH) { alvo = [rH.left + rH.width / 2, rH.top + rH.height / 2]; escala = Math.min(rH.width / W0 * 1.2, rH.height / H0 * 1.02); }
-    else { dock = true; const s = vw < 700 ? 0.2 : 0.26; alvo = [vw - W0 * s * 0.42 - 8, vh - H0 * s * 0.5 - 16]; escala = s; }
+    else { dock = true; const s = vw < 700 ? 0.34 : 0.46; alvo = [vw - W0 * s * 0.42 - 8, vh - H0 * s * 0.5 - 16]; escala = s; }
     if (!ini.ok) { pos.x = alvo[0]; pos.y = alvo[1]; pos.s = escala; ini.ok = true; }
     const ease = 1 - Math.pow(0.0008, dt);
     pos.x += (alvo[0] - pos.x) * ease; pos.y += (alvo[1] - pos.y) * ease; pos.s += (escala - pos.s) * ease;
